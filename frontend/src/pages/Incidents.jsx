@@ -2,10 +2,12 @@ import { useCallback, useEffect, useState } from "react";
 import { Plus, XCircle } from "lucide-react";
 import api, { errorMessage } from "../api/client";
 import { useAuth } from "../auth/AuthContext.jsx";
+import { useI18n } from "../i18n.jsx";
 import { Badge, EmptyState, ErrorAlert, PageTitle } from "../components/ui.jsx";
 
 export default function Incidents() {
   const { can } = useAuth();
+  const { t, locale } = useI18n();
   const [items, setItems] = useState([]);
   const [total, setTotal] = useState(0);
   const [error, setError] = useState("");
@@ -56,15 +58,15 @@ export default function Incidents() {
   return (
     <div>
       <PageTitle
-        title="Incidentes"
-        subtitle={`${total} incidentes · ISO 27001 A.5.24 respuesta a incidentes`}
+        title={t("incidents.title")}
+        subtitle={t("incidents.subtitle", { total })}
         actions={
           can("incidents.write") && (
             <button
               onClick={() => setShowForm((v) => !v)}
               className="flex items-center gap-1.5 rounded-lg bg-sky-600 px-3 py-2 text-sm font-semibold text-white hover:bg-sky-500"
             >
-              <Plus className="h-4 w-4" /> Nuevo incidente
+              <Plus className="h-4 w-4" /> {t("incidents.new")}
             </button>
           )
         }
@@ -74,83 +76,83 @@ export default function Incidents() {
       {showForm && (
         <form
           onSubmit={create}
-          className="mb-5 grid gap-3 rounded-xl border border-slate-200 bg-white p-4 md:grid-cols-4"
+          className="mb-5 grid gap-3 rounded-xl border border-line bg-surface p-4 md:grid-cols-4"
         >
           <input
             value={form.title}
             onChange={(e) => setForm({ ...form, title: e.target.value })}
-            placeholder="Título del incidente"
+            placeholder={t("incidents.title_placeholder")}
             required
-            className="rounded-lg border border-slate-300 px-3 py-2 text-sm md:col-span-2"
+            className="rounded-lg border border-line bg-surface px-3 py-2 text-sm text-fg md:col-span-2"
           />
           <select
             value={form.severity}
             onChange={(e) => setForm({ ...form, severity: e.target.value })}
-            className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            className="rounded-lg border border-line bg-surface px-3 py-2 text-sm text-fg"
           >
-            <option value="alta">Severidad alta</option>
-            <option value="media">Severidad media</option>
-            <option value="baja">Severidad baja</option>
+            <option value="alta">{t("incidents.sev_high")}</option>
+            <option value="media">{t("incidents.sev_medium")}</option>
+            <option value="baja">{t("incidents.sev_low")}</option>
           </select>
           <input
             value={form.ticket_id}
             onChange={(e) => setForm({ ...form, ticket_id: e.target.value })}
-            placeholder="Ticket (OST-xxxx)"
-            className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            placeholder={t("incidents.ticket_placeholder")}
+            className="rounded-lg border border-line bg-surface px-3 py-2 text-sm text-fg"
           />
           <textarea
             value={form.notes}
             onChange={(e) => setForm({ ...form, notes: e.target.value })}
-            placeholder="Notas / contexto"
-            className="rounded-lg border border-slate-300 px-3 py-2 text-sm md:col-span-3"
+            placeholder={t("incidents.notes_placeholder")}
+            className="rounded-lg border border-line bg-surface px-3 py-2 text-sm text-fg md:col-span-3"
             rows={2}
           />
           <button className="rounded-lg bg-emerald-600 px-3 py-2 text-sm font-semibold text-white hover:bg-emerald-500">
-            Crear
+            {t("common.create")}
           </button>
         </form>
       )}
 
       {items.length === 0 ? (
-        <EmptyState message="No hay incidentes registrados." />
+        <EmptyState message={t("incidents.empty")} />
       ) : (
-        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+        <div className="overflow-hidden rounded-xl border border-line bg-surface">
           <table className="w-full text-left text-sm">
-            <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+            <thead className="bg-subtle text-xs uppercase tracking-wide text-muted">
               <tr>
                 <th className="px-4 py-3">ID</th>
-                <th className="px-4 py-3">Título</th>
-                <th className="px-4 py-3">Severidad</th>
-                <th className="px-4 py-3">Estado</th>
-                <th className="px-4 py-3">Apertura</th>
-                <th className="px-4 py-3">Ticket</th>
-                <th className="px-4 py-3 text-right">Acciones</th>
+                <th className="px-4 py-3">{t("incidents.col_title")}</th>
+                <th className="px-4 py-3">{t("incidents.col_severity")}</th>
+                <th className="px-4 py-3">{t("incidents.col_status")}</th>
+                <th className="px-4 py-3">{t("incidents.col_opened")}</th>
+                <th className="px-4 py-3">{t("incidents.col_ticket")}</th>
+                <th className="px-4 py-3 text-right">{t("common.actions")}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-line">
               {items.map((incident) => (
-                <tr key={incident.id} className="hover:bg-slate-50">
-                  <td className="px-4 py-2.5 font-mono text-xs text-slate-500">#{incident.id}</td>
-                  <td className="px-4 py-2.5 font-medium text-slate-800">{incident.title}</td>
+                <tr key={incident.id} className="hover:bg-subtle">
+                  <td className="px-4 py-2.5 font-mono text-xs text-muted">#{incident.id}</td>
+                  <td className="px-4 py-2.5 font-medium text-fg">{incident.title}</td>
                   <td className="px-4 py-2.5">
                     <Badge kind="severity" value={incident.severity} />
                   </td>
                   <td className="px-4 py-2.5">
                     <Badge kind="status" value={incident.status} />
                   </td>
-                  <td className="px-4 py-2.5 text-xs text-slate-500">
-                    {new Date(incident.opened_at + "Z").toLocaleString("es-PE")}
+                  <td className="px-4 py-2.5 text-xs text-muted">
+                    {new Date(incident.opened_at + "Z").toLocaleString(locale)}
                   </td>
-                  <td className="px-4 py-2.5 font-mono text-xs text-slate-500">
+                  <td className="px-4 py-2.5 font-mono text-xs text-muted">
                     {incident.ticket_id || "-"}
                   </td>
                   <td className="px-4 py-2.5 text-right">
                     {incident.status !== "closed" && can("incidents.write") && (
                       <button
                         onClick={() => close(incident.id)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-100"
+                        className="inline-flex items-center gap-1 rounded-lg border border-line px-2.5 py-1.5 text-xs font-medium text-muted hover:bg-subtle"
                       >
-                        <XCircle className="h-3.5 w-3.5" /> Cerrar
+                        <XCircle className="h-3.5 w-3.5" /> {t("common.close")}
                       </button>
                     )}
                   </td>

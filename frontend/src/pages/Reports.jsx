@@ -1,22 +1,8 @@
 import { useState } from "react";
 import { FileDown, FileText, Loader2 } from "lucide-react";
 import { downloadReport, errorMessage } from "../api/client";
+import { useI18n } from "../i18n.jsx";
 import { ErrorAlert, PageTitle } from "../components/ui.jsx";
-
-const TYPES = [
-  {
-    id: "operational",
-    title: "Reporte operacional",
-    description: "Alertas y triaje, MTTT, tasa de falsos positivos, top orígenes, auditoría reciente.",
-    audience: "Analistas / equipo SOC",
-  },
-  {
-    id: "management",
-    title: "Reporte de gestión",
-    description: "KPIs, incidentes, estado de cumplimiento ISO 27001 / NIST CSF y recomendaciones.",
-    audience: "Dirección / gerencia",
-  },
-];
 
 const FORMATS = [
   { id: "pdf", label: "PDF", ext: "application/pdf" },
@@ -25,11 +11,27 @@ const FORMATS = [
 ];
 
 export default function Reports() {
+  const { t } = useI18n();
   const [type, setType] = useState("operational");
   const [format, setFormat] = useState("pdf");
   const [days, setDays] = useState(30);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState("");
+
+  const TYPES = [
+    {
+      id: "operational",
+      title: t("reports.op_title"),
+      description: t("reports.op_desc"),
+      audience: t("reports.op_audience"),
+    },
+    {
+      id: "management",
+      title: t("reports.mg_title"),
+      description: t("reports.mg_desc"),
+      audience: t("reports.mg_audience"),
+    },
+  ];
 
   const generate = async () => {
     const key = `${type}-${format}`;
@@ -44,11 +46,15 @@ export default function Reports() {
     }
   };
 
+  const sections = type === "operational"
+    ? ["reports.op_s1", "reports.op_s2", "reports.op_s3", "reports.op_s4", "reports.op_s5"]
+    : ["reports.mg_s1", "reports.mg_s2", "reports.mg_s3", "reports.mg_s4", "reports.mg_s5"];
+
   return (
     <div>
       <PageTitle
-        title="Reportes"
-        subtitle="Exportables en PDF, Word y Excel · operacionales y de gestión"
+        title={t("reports.title")}
+        subtitle={t("reports.subtitle")}
       />
       <ErrorAlert message={error} />
 
@@ -59,25 +65,25 @@ export default function Reports() {
             onClick={() => setType(item.id)}
             className={`rounded-xl border p-5 text-left transition ${
               type === item.id
-                ? "border-sky-500 bg-sky-50 ring-1 ring-sky-500"
-                : "border-slate-200 bg-white hover:border-slate-300"
+                ? "border-sky-500 bg-sky-50 ring-1 ring-sky-500 dark:bg-sky-950/40"
+                : "border-line bg-surface hover:border-line"
             }`}
           >
             <div className="flex items-center gap-2">
               <FileText className="h-5 w-5 text-sky-600" />
-              <h2 className="font-semibold text-slate-900">{item.title}</h2>
+              <h2 className="font-semibold text-fg">{item.title}</h2>
             </div>
-            <p className="mt-2 text-sm text-slate-600">{item.description}</p>
-            <p className="mt-2 text-xs text-slate-400">Destinatario: {item.audience}</p>
+            <p className="mt-2 text-sm text-muted">{item.description}</p>
+            <p className="mt-2 text-xs text-muted opacity-75">{t("reports.audience", { value: item.audience })}</p>
           </button>
         ))}
       </div>
 
-      <div className="mt-6 rounded-xl border border-slate-200 bg-white p-5">
+      <div className="mt-6 rounded-xl border border-line bg-surface p-5">
         <div className="flex flex-wrap items-end gap-4">
           <label className="block">
-            <span className="mb-1 block text-xs font-medium uppercase tracking-wide text-slate-500">
-              Formato
+            <span className="mb-1 block text-xs font-medium uppercase tracking-wide text-muted">
+              {t("reports.format")}
             </span>
             <div className="flex gap-2">
               {FORMATS.map((f) => (
@@ -86,8 +92,8 @@ export default function Reports() {
                   onClick={() => setFormat(f.id)}
                   className={`rounded-lg px-4 py-2 text-sm font-semibold transition ${
                     format === f.id
-                      ? "bg-slate-900 text-white"
-                      : "border border-slate-300 bg-white text-slate-600 hover:bg-slate-50"
+                      ? "bg-slate-900 text-white dark:bg-emerald-600"
+                      : "border border-line bg-surface text-muted hover:bg-subtle"
                   }`}
                 >
                   {f.label}
@@ -97,8 +103,8 @@ export default function Reports() {
           </label>
 
           <label className="block">
-            <span className="mb-1 block text-xs font-medium uppercase tracking-wide text-slate-500">
-              Período (días)
+            <span className="mb-1 block text-xs font-medium uppercase tracking-wide text-muted">
+              {t("reports.period")}
             </span>
             <input
               type="number"
@@ -106,7 +112,7 @@ export default function Reports() {
               max={365}
               value={days}
               onChange={(e) => setDays(Number(e.target.value))}
-              className="w-28 rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="w-28 rounded-lg border border-line bg-surface px-3 py-2 text-sm text-fg"
             />
           </label>
 
@@ -120,30 +126,15 @@ export default function Reports() {
             ) : (
               <FileDown className="h-4 w-4" />
             )}
-            {busy ? "Generando..." : "Generar y descargar"}
+            {busy ? t("reports.generating") : t("reports.generate")}
           </button>
         </div>
 
-        <div className="mt-4 rounded-lg bg-slate-50 p-4 text-xs text-slate-600">
-          <p className="font-semibold text-slate-700">Secciones incluidas:</p>
+        <div className="mt-4 rounded-lg bg-subtle p-4 text-xs text-muted">
+          <p className="font-semibold text-fg">{t("reports.sections")}</p>
           <ul className="mt-1 list-inside list-disc space-y-0.5">
-            {(type === "operational"
-              ? [
-                  "Indicadores clave (KPIs): alertas, MTTT, tasa de falsos positivos",
-                  "Tendencia de alertas de los últimos 7 días",
-                  "Top orígenes de alertas",
-                  "Detalle de alertas con veredicto del triaje",
-                  "Auditoría reciente (usuario, fecha, hora, acción)",
-                ]
-              : [
-                  "Indicadores clave (KPIs) para dirección",
-                  "Tendencia de alertas y distribución por severidad",
-                  "Incidentes abiertos y cerrados",
-                  "Estado de cumplimiento ISO 27001 (A.8.15, A.5.24, A.5.15) y NIST CSF (DE.AE)",
-                  "Recomendaciones de gestión",
-                ]
-            ).map((section) => (
-              <li key={section}>{section}</li>
+            {sections.map((key) => (
+              <li key={key}>{t(key)}</li>
             ))}
           </ul>
         </div>

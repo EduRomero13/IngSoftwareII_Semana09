@@ -3,9 +3,11 @@ import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { Activity, Lock, ShieldAlert, User } from "lucide-react";
 import { useAuth } from "../auth/AuthContext.jsx";
 import { errorMessage } from "../api/client";
+import { useI18n } from "../i18n.jsx";
 
 export default function Login() {
   const { login, isAuthenticated } = useAuth();
+  const { t } = useI18n();
   const navigate = useNavigate();
   const location = useLocation();
   const [username, setUsername] = useState("");
@@ -38,7 +40,7 @@ export default function Login() {
           </div>
           <h1 className="mt-4 text-2xl font-bold text-white">SOC-Lite</h1>
           <p className="mt-1 text-sm text-slate-400">
-            Triaje automático de alertas · NIST CSF DE.AE · ISO 27001
+            {t("login.subtitle")}
           </p>
         </div>
 
@@ -54,7 +56,7 @@ export default function Login() {
           )}
           <label className="block">
             <span className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-slate-400">
-              Usuario
+              {t("login.username")}
             </span>
             <div className="relative">
               <User className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
@@ -70,7 +72,7 @@ export default function Login() {
           </label>
           <label className="block">
             <span className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-slate-400">
-              Contraseña
+              {t("login.password")}
             </span>
             <div className="relative">
               <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
@@ -89,7 +91,7 @@ export default function Login() {
             disabled={loading}
             className="w-full rounded-lg bg-emerald-600 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-500 disabled:opacity-60"
           >
-            {loading ? "Validando..." : "Iniciar sesión"}
+            {loading ? t("login.submitting") : t("login.submit")}
           </button>
           <p className="text-center text-xs text-slate-500">
             admin/Admin123! · analyst/Analyst123! · viewer/Viewer123!

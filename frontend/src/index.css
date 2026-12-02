@@ -1,5 +1,41 @@
 @import "tailwindcss";
 
+/* Modo oscuro por clase (.dark en <html>) */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Tokens semánticos: cambian con el tema, las utilidades (bg-surface, text-fg, ...)
+   se generan una sola vez y funcionan en ambos modos. */
+@theme inline {
+  --color-app: var(--app);
+  --color-surface: var(--surface);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-subtle: var(--subtle);
+}
+
+:root {
+  --app: #f8fafc;
+  --surface: #ffffff;
+  --fg: #0f172a;
+  --muted: #64748b;
+  --line: #e2e8f0;
+  --subtle: #f1f5f9;
+  --chart-grid: #e2e8f0;
+  color-scheme: light;
+}
+
+.dark {
+  --app: #020617;
+  --surface: #0f172a;
+  --fg: #e2e8f0;
+  --muted: #94a3b8;
+  --line: #1e293b;
+  --subtle: #1e293b;
+  --chart-grid: #1e293b;
+  color-scheme: dark;
+}
+
 body {
   font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }

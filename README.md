@@ -7,6 +7,23 @@ combinando **orquestación low-code (n8n)**, **enriquecimiento contextual** y
 - **NIST CSF:** DE.AE (análisis de anomalías)
 - **ISO 27001:** A.8.15 (registro de eventos), A.5.24 (respuesta a incidentes), A.5.15 (control de acceso)
 
+### ✨ Características de la UI y entregables
+
+- **Modo claro/oscuro**: toggle en la barra lateral, persistente por navegador (clase `.dark` + tokens CSS).
+- **Bilingüe ES/EN**: selector de idioma en la barra lateral; toda la interfaz traducida.
+- **Chatbot por voz y texto (Gemini)**: burbuja flotante; escucha órdenes como
+  «Modo oscuro», «Cambia a inglés» o «Ir a alertas» y las ejecuta mediante
+  function calling de la API gratuita de Gemini (`gemini-2.5-flash`). Voz vía
+  Web Speech API (nativa del navegador, sin costo). La API key se configura la
+  primera vez en el propio chat (guardada solo en el navegador) o vía
+  `VITE_GEMINI_API_KEY` en `frontend/.env`.
+- **Motor en Python con Streamlit**: [`streamlit/app.py`](streamlit/README.md)
+  expone el motor heurístico de triaje como app standalone desplegable gratis en
+  Streamlit Community Cloud.
+- **Bitácora de auditoría**: middleware en la API registra entradas/salidas y
+  acciones por usuario, módulo, fecha, hora y IP (página «Auditoría»).
+- **Código y dataset en GitHub** + despliegue gratuito en Dokploy (ver abajo).
+
 ---
 
 ## 🚀 Inicio rápido (otra PC · lo mínimo)
@@ -245,6 +262,9 @@ ausencia de secretos y de escrituras directas a PostgreSQL.
 ├── n8n/
 │   ├── workflows/soc_lite_triage.json
 │   └── README.md                 # importación, credenciales y variables
+├── streamlit/                    # motor heurístico standalone (Streamlit Cloud)
+│   ├── app.py · requirements.txt
+│   └── README.md                 # despliegue gratuito
 └── docs/                         # architecture.md · datasets.md
 ```
 

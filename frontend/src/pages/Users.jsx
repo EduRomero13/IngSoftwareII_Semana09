@@ -2,12 +2,14 @@ import { useCallback, useEffect, useState } from "react";
 import { Trash2, UserPlus } from "lucide-react";
 import api, { errorMessage } from "../api/client";
 import { useAuth } from "../auth/AuthContext.jsx";
+import { useI18n } from "../i18n.jsx";
 import { EmptyState, ErrorAlert, PageTitle } from "../components/ui.jsx";
 
 const EMPTY = { username: "", email: "", full_name: "", password: "", role_name: "analyst" };
 
 export default function Users() {
   const { user: me, can } = useAuth();
+  const { t } = useI18n();
   const [items, setItems] = useState([]);
   const [total, setTotal] = useState(0);
   const [error, setError] = useState("");
@@ -51,7 +53,7 @@ export default function Users() {
   };
 
   const remove = async (id) => {
-    if (!window.confirm("¿Eliminar este usuario? Su bitácora se conservará.")) return;
+    if (!window.confirm(t("users.delete_confirm"))) return;
     try {
       await api.delete(`/users/${id}`);
       await load();
@@ -63,15 +65,15 @@ export default function Users() {
   return (
     <div>
       <PageTitle
-        title="Usuarios y roles"
-        subtitle={`${total} usuarios · control de acceso RBAC (ISO 27001 A.5.15)`}
+        title={t("users.title")}
+        subtitle={t("users.subtitle", { total })}
         actions={
           can("users.manage") && (
             <button
               onClick={() => setShowForm((v) => !v)}
               className="flex items-center gap-1.5 rounded-lg bg-sky-600 px-3 py-2 text-sm font-semibold text-white hover:bg-sky-500"
             >
-              <UserPlus className="h-4 w-4" /> Nuevo usuario
+              <UserPlus className="h-4 w-4" /> {t("users.new")}
             </button>
           )
         }
@@ -81,7 +83,7 @@ export default function Users() {
       {showForm && (
         <form
           onSubmit={create}
-          className="mb-5 grid gap-3 rounded-xl border border-slate-200 bg-white p-4 md:grid-cols-5"
+          className="mb-5 grid gap-3 rounded-xl border border-line bg-surface p-4 md:grid-cols-5"
         >
           <input
             value={form.username}
@@ -89,90 +91,90 @@ export default function Users() {
             placeholder="username"
             required
             minLength={3}
-            className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            className="rounded-lg border border-line bg-surface px-3 py-2 text-sm text-fg"
           />
           <input
             type="email"
             value={form.email}
             onChange={(e) => setForm({ ...form, email: e.target.value })}
-            placeholder="correo@ejemplo.com"
+            placeholder={t("users.email_placeholder")}
             required
-            className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            className="rounded-lg border border-line bg-surface px-3 py-2 text-sm text-fg"
           />
           <input
             value={form.full_name}
             onChange={(e) => setForm({ ...form, full_name: e.target.value })}
-            placeholder="Nombre completo"
+            placeholder={t("users.fullname_placeholder")}
             required
-            className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            className="rounded-lg border border-line bg-surface px-3 py-2 text-sm text-fg"
           />
           <input
             type="password"
             value={form.password}
             onChange={(e) => setForm({ ...form, password: e.target.value })}
-            placeholder="Contraseña"
+            placeholder={t("users.password_placeholder")}
             required
             minLength={6}
-            className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            className="rounded-lg border border-line bg-surface px-3 py-2 text-sm text-fg"
           />
           <select
             value={form.role_name}
             onChange={(e) => setForm({ ...form, role_name: e.target.value })}
-            className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            className="rounded-lg border border-line bg-surface px-3 py-2 text-sm text-fg"
           >
             <option value="admin">admin</option>
             <option value="analyst">analyst</option>
             <option value="viewer">viewer</option>
           </select>
           <button className="rounded-lg bg-emerald-600 px-3 py-2 text-sm font-semibold text-white hover:bg-emerald-500 md:col-span-5 md:justify-self-start">
-            Crear usuario
+            {t("users.create")}
           </button>
         </form>
       )}
 
       {items.length === 0 ? (
-        <EmptyState message="No hay usuarios." />
+        <EmptyState message={t("users.empty")} />
       ) : (
-        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+        <div className="overflow-hidden rounded-xl border border-line bg-surface">
           <table className="w-full text-left text-sm">
-            <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+            <thead className="bg-subtle text-xs uppercase tracking-wide text-muted">
               <tr>
-                <th className="px-4 py-3">ID</th>
-                <th className="px-4 py-3">Usuario</th>
-                <th className="px-4 py-3">Nombre</th>
-                <th className="px-4 py-3">Email</th>
-                <th className="px-4 py-3">Rol</th>
-                <th className="px-4 py-3">Activo</th>
-                <th className="px-4 py-3 text-right">Acciones</th>
+                <th className="px-4 py-3">{t("users.col_id")}</th>
+                <th className="px-4 py-3">{t("users.col_username")}</th>
+                <th className="px-4 py-3">{t("users.col_name")}</th>
+                <th className="px-4 py-3">{t("users.col_email")}</th>
+                <th className="px-4 py-3">{t("users.col_role")}</th>
+                <th className="px-4 py-3">{t("users.col_active")}</th>
+                <th className="px-4 py-3 text-right">{t("common.actions")}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-line">
               {items.map((row) => (
-                <tr key={row.id} className="hover:bg-slate-50">
-                  <td className="px-4 py-2.5 font-mono text-xs text-slate-500">#{row.id}</td>
-                  <td className="px-4 py-2.5 font-medium text-slate-800">
+                <tr key={row.id} className="hover:bg-subtle">
+                  <td className="px-4 py-2.5 font-mono text-xs text-muted">#{row.id}</td>
+                  <td className="px-4 py-2.5 font-medium text-fg">
                     {row.username}
                     {row.username === me?.username && (
-                      <span className="ml-2 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] text-slate-500">
-                        tú
+                      <span className="ml-2 rounded bg-subtle px-1.5 py-0.5 text-[10px] text-muted">
+                        {t("users.you")}
                       </span>
                     )}
                   </td>
-                  <td className="px-4 py-2.5 text-slate-600">{row.full_name}</td>
-                  <td className="px-4 py-2.5 text-xs text-slate-500">{row.email}</td>
+                  <td className="px-4 py-2.5 text-muted">{row.full_name}</td>
+                  <td className="px-4 py-2.5 text-xs text-muted">{row.email}</td>
                   <td className="px-4 py-2.5">
                     {can("users.manage") ? (
                       <select
                         value={row.role_name}
                         onChange={(e) => update(row.id, { role_name: e.target.value })}
-                        className="rounded-lg border border-slate-300 px-2 py-1 text-xs"
+                        className="rounded-lg border border-line bg-surface px-2 py-1 text-xs text-fg"
                       >
                         <option value="admin">admin</option>
                         <option value="analyst">analyst</option>
                         <option value="viewer">viewer</option>
                       </select>
                     ) : (
-                      <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600">
+                      <span className="rounded-full bg-subtle px-2 py-0.5 text-xs font-semibold text-muted">
                         {row.role_name}
                       </span>
                     )}
@@ -189,9 +191,9 @@ export default function Users() {
                     {can("users.manage") && row.username !== me?.username && (
                       <button
                         onClick={() => remove(row.id)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-red-200 px-2.5 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50"
+                        className="inline-flex items-center gap-1 rounded-lg border border-red-200 px-2.5 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 dark:border-red-900 dark:text-red-300 dark:hover:bg-red-950/40"
                       >
-                        <Trash2 className="h-3.5 w-3.5" /> Eliminar
+                        <Trash2 className="h-3.5 w-3.5" /> {t("common.delete")}
                       </button>
                     )}
                   </td>
