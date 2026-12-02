@@ -10,8 +10,6 @@ import time
 from functools import lru_cache
 from pathlib import Path
 
-import joblib
-
 MODEL_PATH = Path(__file__).resolve().parents[2] / "ml" / "model.joblib"
 MODEL_NAME = "tfidf+logistic_regression"
 
@@ -22,6 +20,9 @@ class ModelUnavailable(RuntimeError):
 
 @lru_cache(maxsize=1)
 def _load():
+    # Import perezoso: joblib/scikit-learn son opcionales (solo si hay modelo entrenado).
+    import joblib
+
     if not MODEL_PATH.exists():
         raise ModelUnavailable(f"Modelo no encontrado en {MODEL_PATH}. Ejecuta: python -m ml.train")
     return joblib.load(MODEL_PATH)
